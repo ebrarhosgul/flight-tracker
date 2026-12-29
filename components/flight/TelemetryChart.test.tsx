@@ -59,6 +59,7 @@ describe('TelemetryChart Component', () => {
     render(<TelemetryChart initialData={mockData} />);
 
     expect(toLocaleTimeStringSpy).toHaveBeenCalledWith(undefined, {
+      hour12: false,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',

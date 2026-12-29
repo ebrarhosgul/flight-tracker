@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { code } = await params;
 
   return {
-    title: `Flight ${code.toUpperCase()} Status & Details`,
-    description: `Real-time tracking details for flight ${code}.`,
+    title: `Flight ${code.toUpperCase()} | SkyTrack`,
+    description: `Live tracking and telemetry for flight ${code.toUpperCase()}.`,
   };
 }
 
@@ -32,9 +32,7 @@ export default async function FlightPage({ params }: PageProps) {
   ]);
 
   return (
-    <main className="flight-page-main" aria-label={`Details for flight ${code}`}>
-      <div className="tech-grid-overlay" aria-hidden="true" />
-
+    <main className="flight-deck-main" aria-label={`Details for flight ${code}`}>
       <FlightDashboard initialData={flight} departure={departureAirport} arrival={arrivalAirport} />
     </main>
   );

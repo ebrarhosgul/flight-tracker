@@ -1,45 +1,40 @@
 import Link from 'next/link';
-import { SearchX, Radar, ArrowLeft } from 'lucide-react';
+import { Compass, Radar } from 'lucide-react';
+import BackButton from '@/components/ui/BackButton';
 
 export default function NotFound() {
   return (
-    <div className="not-found-container">
-      <div className="tech-grid-overlay" />
+    <main className="not-found-container">
+      <div className="not-found-atmosphere" aria-hidden="true" />
+      <div className="horizon-grain" aria-hidden="true" />
 
       <header className="not-found-header">
-        <Link
-          href="/"
-          className="pointer-events-auto flex items-center gap-2 px-3 py-2 md:px-4 bg-zinc-900/80 border border-white/10 rounded-full text-white hover:bg-zinc-800 transition-all font-medium text-xs md:text-sm w-fit"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Base</span>
-        </Link>
+        <BackButton href="/" label="Back to Base" />
+        <div className="horizon-brand">
+          <Compass className="w-4 h-4 text-[#f4c38e]" aria-hidden="true" />
+          <span className="horizon-wordmark">SKYTRACK</span>
+        </div>
       </header>
 
       <div className="not-found-content">
         <div className="not-found-card">
-          <div className="card-decoration-red" />
-
-          <div className="radar-icon-wrapper">
+          <div className="radar-icon-wrapper" aria-hidden="true">
             <div className="radar-spin-ring" />
             <div className="radar-center-circle">
-              <SearchX className="w-8 h-8 text-red-500" />
+              <Radar className="w-7 h-7 text-[#f4c38e]" />
             </div>
-            <Radar className="radar-pulse-effect" />
           </div>
 
-          <h2 className="status-heading">Page Not Found</h2>
+          <h1 className="status-heading">Page Not Found</h1>
 
           <p className="status-description">
-            The coordinates you are looking for do not exist. <br />
+            The coordinates you are looking for do not exist.
+            <br />
             You seem to be off the radar.
           </p>
 
-          <div className="w-full flex justify-center">
-            <Link
-              href="/"
-              className="px-6 py-3 bg-white text-black font-medium rounded-full hover:bg-zinc-200 transition-colors text-sm w-full md:w-auto"
-            >
+          <div className="not-found-actions">
+            <Link href="/" className="not-found-primary-btn">
               Return to Base
             </Link>
           </div>
@@ -49,6 +44,6 @@ export default function NotFound() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

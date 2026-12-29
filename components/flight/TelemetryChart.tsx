@@ -1,7 +1,15 @@
 'use client';
 
 import { memo } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 import { FlightData } from '@/types';
 import { useTelemetry } from '@/hooks/useTelemetry';
 
@@ -12,79 +20,92 @@ interface Props {
 const TelemetryChart = ({ initialData }: Props) => {
   const { history, isCruising } = useTelemetry(initialData);
 
-  const minAlt = Math.min(...history.map((d) => d.alt));
-  const maxAlt = Math.max(...history.map((d) => d.alt));
+  const values = history.map((d) => d.alt);
+  const minAlt = values.length > 0 ? Math.min(...values) : 0;
+  const maxAlt = values.length > 0 ? Math.max(...values) : 1000;
   const padding = isCruising ? 50 : 200;
 
   return (
-    <div className="telemetry-container">
-      <div className="telemetry-header">
-        <div className="telemetry-title-wrapper">
-          <span className="live-indicator-box">
-            <span className="live-ping-effect" style={{ animationDuration: '3s' }}></span>
-            <span className="live-dot-static"></span>
-          </span>
-          <span className="telemetry-title-text">Live Telemetry</span>
+    <div className="deck-telemetry-card">
+      <div className="deck-telemetry-header">
+        <div className="deck-telemetry-title-group">
+          <span className="deck-telemetry-dot" aria-hidden="true" />
+          <span className="deck-telemetry-title">Live Telemetry</span>
         </div>
 
-        <div className="telemetry-legend-wrapper">
-          <span className="legend-dot-indicator"></span>
-          <span className="legend-label-text">Altitude (ft)</span>
+        <div className="deck-telemetry-legend">
+          <span className="deck-telemetry-swatch" aria-hidden="true" />
+          <span className="deck-telemetry-label">Altitude (ft)</span>
         </div>
       </div>
 
-      <div className="telemetry-chart-area">
+      <div className="deck-telemetry-plot">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={history} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={history} margin={{ top: 8, right: 26, left: -12, bottom: 2 }}>
             <defs>
-              <linearGradient id="colorAlt" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+              <linearGradient id="horizonAltFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f4c38e" stopOpacity={0.28} />
+                <stop offset="65%" stopColor="#e8a86b" stopOpacity={0.07} />
+                <stop offset="100%" stopColor="#07111e" stopOpacity={0} />
               </linearGradient>
             </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+            <CartesianGrid
+              strokeDasharray="2 6"
+              stroke="rgba(220, 232, 246, 0.1)"
+              vertical={false}
+            />
 
             <XAxis
               dataKey="time"
-              stroke="#52525b"
-              tick={{ fill: '#71717a', fontSize: 10, fontFamily: 'monospace' }}
+              stroke="transparent"
+              tick={{
+                fill: 'rgba(220, 232, 246, 0.64)',
+                fontSize: 10,
+                fontFamily: 'var(--font-mono), monospace',
+              }}
               tickLine={false}
               axisLine={false}
-              minTickGap={60}
-              padding={{ left: 0, right: 20 }}
+              minTickGap={56}
+              padding={{ left: 0, right: 12 }}
             />
 
             <YAxis
-              stroke="#52525b"
-              tick={{ fill: '#71717a', fontSize: 10, fontFamily: 'monospace' }}
+              stroke="transparent"
+              tick={{
+                fill: 'rgba(220, 232, 246, 0.64)',
+                fontSize: 10,
+                fontFamily: 'var(--font-mono), monospace',
+              }}
               tickLine={false}
               axisLine={false}
               domain={[minAlt - padding, maxAlt + padding]}
-              width={60}
+              width={56}
             />
 
             <Tooltip
               contentStyle={{
-                backgroundColor: '#18181b',
-                borderColor: '#27272a',
-                borderRadius: '8px',
+                backgroundColor: 'rgba(7, 17, 30, 0.94)',
+                borderColor: 'rgba(244, 195, 142, 0.34)',
+                borderRadius: '10px',
                 fontSize: '12px',
-                fontFamily: 'monospace',
+                fontFamily: 'var(--font-mono), monospace',
+                color: '#f6f1e7',
+                boxShadow: '0 14px 28px rgba(2, 7, 14, 0.55)',
               }}
-              itemStyle={{ color: '#0ea5e9' }}
-              labelStyle={{ color: '#a1a1aa', marginBottom: '4px' }}
+              itemStyle={{ color: '#f4c38e' }}
+              labelStyle={{ color: 'rgba(220, 232, 246, 0.64)', marginBottom: '4px' }}
               separator=""
-              formatter={(value: number) => [`${value} ft`, '']}
+              formatter={(value: number) => [`${value.toLocaleString('en-US')} ft`, '']}
             />
 
             <Area
               type="monotone"
               dataKey="alt"
-              stroke="#0ea5e9"
-              strokeWidth={2}
+              stroke="#f4c38e"
+              strokeWidth={1.8}
               fillOpacity={1}
-              fill="url(#colorAlt)"
+              fill="url(#horizonAltFill)"
               isAnimationActive={false}
               animationDuration={0}
             />
