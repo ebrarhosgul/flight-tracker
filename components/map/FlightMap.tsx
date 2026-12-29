@@ -196,7 +196,20 @@ export default function FlightMap({
       >
         <MapController lat={lat} lng={lng} />
 
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" noWrap={false} />
+        <TileLayer
+          url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          noWrap={false}
+          maxNativeZoom={16}
+          maxZoom={18}
+          zIndex={1}
+        />
+        <TileLayer
+          url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          noWrap={false}
+          maxNativeZoom={16}
+          maxZoom={18}
+          zIndex={2}
+        />
 
         {routePositions.length > 1 && (
           <Polyline
