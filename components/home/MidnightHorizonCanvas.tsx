@@ -69,8 +69,8 @@ export default function MidnightHorizonCanvas() {
       rimAlpha: number,
       phaseOffset: number
     ) => {
-      ctx.beginPath();
       const step = 28;
+      const ridgePoints: [number, number][] = [];
       for (let x = -step; x <= width + step; x += step) {
         const nx = x / Math.max(width, 900);
         const curve = Math.pow(nx - 0.5, 2) * (height * 0.14);
@@ -78,7 +78,13 @@ export default function MidnightHorizonCanvas() {
         const wave2 = Math.sin(nx * 11.7 - time * speed * 0.6 + phaseOffset * 2.1) * (amp * 0.42);
         const wave3 = Math.cos(nx * 23.0 + time * speed * 0.35 + phaseOffset * 0.7) * (amp * 0.18);
         const y = baseY + curve + wave1 + wave2 + wave3;
-        if (x === -step) ctx.moveTo(x, y);
+        ridgePoints.push([x, y]);
+      }
+
+      ctx.beginPath();
+      for (let i = 0; i < ridgePoints.length; i++) {
+        const [x, y] = ridgePoints[i];
+        if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.lineTo(width + step, height + 20);
@@ -95,16 +101,9 @@ export default function MidnightHorizonCanvas() {
       if (rimAlpha > 0) {
         ctx.save();
         ctx.beginPath();
-        for (let x = -step; x <= width + step; x += step) {
-          const nx = x / Math.max(width, 900);
-          const curve = Math.pow(nx - 0.5, 2) * (height * 0.14);
-          const wave1 = Math.sin(nx * 5.2 + time * speed + phaseOffset) * amp;
-          const wave2 =
-            Math.sin(nx * 11.7 - time * speed * 0.6 + phaseOffset * 2.1) * (amp * 0.42);
-          const wave3 =
-            Math.cos(nx * 23.0 + time * speed * 0.35 + phaseOffset * 0.7) * (amp * 0.18);
-          const y = baseY + curve + wave1 + wave2 + wave3;
-          if (x === -step) ctx.moveTo(x, y);
+        for (let i = 0; i < ridgePoints.length; i++) {
+          const [x, y] = ridgePoints[i];
+          if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
         const rimGrad = ctx.createLinearGradient(0, 0, width, 0);

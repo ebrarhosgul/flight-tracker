@@ -5,6 +5,54 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { FlightMapProps } from '@/types';
+import { MS_TO_FPM } from '@/lib/constants';
+
+const VSPEED_PHASE_THRESHOLD_MS = 50 / MS_TO_FPM;
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (ch) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch
+  );
+
+const createAirportBeacon = (iata: string | undefined, role: 'dep' | 'arr') => {
+  const core = role === 'dep' ? '#f4c38e' : '#ffe8c8';
+  const ring = role === 'dep' ? 'rgba(244, 195, 142, 0.42)' : 'rgba(255, 232, 200, 0.5)';
+  const label = escapeHtml(iata || (role === 'dep' ? 'DEP' : 'ARR'));
+
+  return L.divIcon({
+    className: 'deck-airport-beacon',
+    html: `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px;transform:translate(-50%,-72%);">
+        <span style="
+          font-family:var(--font-mono),monospace;
+          font-size:9.5px;
+          font-weight:700;
+          letter-spacing:0.14em;
+          color:#f6f1e7;
+          background:rgba(4,11,22,0.84);
+          border:1px solid rgba(244,195,142,0.28);
+          border-radius:9999px;
+          padding:2px 6px;
+          line-height:1.1;
+          box-shadow:0 4px 12px rgba(2,7,14,0.65);
+          white-space:nowrap;
+        ">${label}</span>
+        <div style="
+          width:16px;height:16px;border-radius:9999px;
+          border:1.5px ${role === 'arr' ? 'dashed' : 'solid'} ${ring};
+          display:flex;align-items:center;justify-content:center;
+          background:rgba(4,11,22,0.78);
+          box-shadow:0 0 12px rgba(244,195,142,0.24);
+        ">
+          <div style="width:5px;height:5px;border-radius:9999px;background:${core};"></div>
+        </div>
+      </div>
+    `,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+    popupAnchor: [0, -14],
+  });
+};
 
 // @ts-ignore
 delete L.Icon.Default.prototype._getIconUrl;
@@ -105,8 +153,8 @@ export default function FlightMap({
   departure,
   arrival,
 }: FlightMapProps) {
-  const isClimbing = v_speed > 0.5;
-  const isDescending = v_speed < -0.5;
+  const isClimbing = v_speed > VSPEED_PHASE_THRESHOLD_MS;
+  const isDescending = v_speed < -VSPEED_PHASE_THRESHOLD_MS;
   const accentColor = isClimbing ? '#6ee7b7' : isDescending ? '#f59e63' : '#f4c38e';
 
   const planeIcon = useMemo(
@@ -149,46 +197,6 @@ export default function FlightMap({
       }),
     [dir]
   );
-
-  const createAirportBeacon = (iata: string | undefined, role: 'dep' | 'arr') => {
-    const core = role === 'dep' ? '#f4c38e' : '#ffe8c8';
-    const ring = role === 'dep' ? 'rgba(244, 195, 142, 0.42)' : 'rgba(255, 232, 200, 0.5)';
-    const label = iata || (role === 'dep' ? 'DEP' : 'ARR');
-
-    return L.divIcon({
-      className: 'deck-airport-beacon',
-      html: `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;transform:translate(-50%,-72%);">
-          <span style="
-            font-family:var(--font-mono),monospace;
-            font-size:9.5px;
-            font-weight:700;
-            letter-spacing:0.14em;
-            color:#f6f1e7;
-            background:rgba(4,11,22,0.84);
-            border:1px solid rgba(244,195,142,0.28);
-            border-radius:9999px;
-            padding:2px 6px;
-            line-height:1.1;
-            box-shadow:0 4px 12px rgba(2,7,14,0.65);
-            white-space:nowrap;
-          ">${label}</span>
-          <div style="
-            width:16px;height:16px;border-radius:9999px;
-            border:1.5px ${role === 'arr' ? 'dashed' : 'solid'} ${ring};
-            display:flex;align-items:center;justify-content:center;
-            background:rgba(4,11,22,0.78);
-            box-shadow:0 0 12px rgba(244,195,142,0.24);
-          ">
-            <div style="width:5px;height:5px;border-radius:9999px;background:${core};"></div>
-          </div>
-        </div>
-      `,
-      iconSize: [0, 0],
-      iconAnchor: [0, 0],
-      popupAnchor: [0, -14],
-    });
-  };
 
   const depIcon = useMemo(
     () => createAirportBeacon(departure?.iata_code, 'dep'),

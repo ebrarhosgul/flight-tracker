@@ -247,6 +247,7 @@ export default function FlightDashboard({ initialData, departure, arrival }: Pro
               <div className="deck-metric">
                 <span className="deck-metric-label">Vertical Speed</span>
                 <span
+                  role="img"
                   className={`deck-metric-value deck-metric-vs ${
                     vSpeed > 0 ? 'is-climb' : vSpeed < 0 ? 'is-descend' : ''
                   }`}

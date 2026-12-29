@@ -28,7 +28,6 @@ export default function RouteTimelineStrip({
               role="listitem"
               className={`route-card ${isActive ? 'is-active' : ''}`}
               onMouseEnter={() => onSelect(flight.flightIata)}
-              onFocus={() => onSelect(flight.flightIata)}
             >
               <Link
                 href={`/flight/${flight.flightIata}`}
