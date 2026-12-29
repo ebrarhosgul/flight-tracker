@@ -199,12 +199,16 @@ export default function FlightMap({
         <TileLayer
           url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
           noWrap={false}
-          maxZoom={16}
+          maxNativeZoom={16}
+          maxZoom={18}
+          zIndex={1}
         />
         <TileLayer
           url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
           noWrap={false}
-          maxZoom={16}
+          maxNativeZoom={16}
+          maxZoom={18}
+          zIndex={2}
         />
 
         {routePositions.length > 1 && (
